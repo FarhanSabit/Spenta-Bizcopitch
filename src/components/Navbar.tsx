@@ -32,6 +32,8 @@ const NAV_TAB_DESCRIPTIONS: Record<NavTab, string> = {
     'App Vault: Compose verified sovereign AI, ERP, fintech, and spatial XR stacks across 13 modules, explore the 3D Neural Core, and manage offline IndexedDB storage',
   'Investor Briefing':
     'Investor Briefing: Master Single Source of Truth covering the Dual-Engine thesis, $500K Seed SAFE terms, client deployments, and Q&A diligence',
+  Roadmap:
+    'Roadmap: Interactive L1–L6 integration progress tracker, execution milestones (Q1–Q2 to FY2031), verification gates, and Seed SAFE capital allocation mapping',
   Infographics:
     'Infographics: Visual architecture blueprints, L1–L6 kernel data flows, deployment topologies, and sovereign enterprise moat comparisons',
   Financials:

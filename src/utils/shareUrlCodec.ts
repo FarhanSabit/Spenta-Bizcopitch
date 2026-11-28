@@ -26,6 +26,7 @@ export interface ParsedShareSnapshot {
 const TAB_TO_SLUG: Record<NavTab, string> = {
   'App Vault': 'vault',
   'Investor Briefing': 'briefing',
+  Roadmap: 'roadmap',
   Infographics: 'infographics',
   Financials: 'financials',
   'Spenta Core': 'core',
@@ -37,6 +38,7 @@ const TAB_TO_SLUG: Record<NavTab, string> = {
 const SLUG_TO_TAB: Record<string, NavTab> = {
   vault: 'App Vault',
   briefing: 'Investor Briefing',
+  roadmap: 'Roadmap',
   infographics: 'Infographics',
   financials: 'Financials',
   core: 'Spenta Core',

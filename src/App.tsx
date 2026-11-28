@@ -27,6 +27,7 @@ const StackComposerDrawer = lazyWithRetry(stackComposerImporter);
 
 const SpentaBrainVault = lazyWithRetry(viewImporters['App Vault']);
 const InvestorBriefingView = lazyWithRetry(viewImporters['Investor Briefing']);
+const RoadmapView = lazyWithRetry(viewImporters.Roadmap);
 const InfographicsView = lazyWithRetry(viewImporters.Infographics);
 const FinancialsView = lazyWithRetry(viewImporters.Financials);
 const SpentaCoreView = lazyWithRetry(viewImporters['Spenta Core']);
@@ -294,6 +295,7 @@ function PortalShell() {
             <Suspense fallback={<ViewLoadingFallback />}>
               {activeTab === 'App Vault' && <SpentaBrainVault />}
               {activeTab === 'Investor Briefing' && <InvestorBriefingView />}
+              {activeTab === 'Roadmap' && <RoadmapView />}
               {activeTab === 'Infographics' && <InfographicsView />}
               {activeTab === 'Financials' && <FinancialsView />}
               {activeTab === 'Spenta Core' && <SpentaCoreView />}

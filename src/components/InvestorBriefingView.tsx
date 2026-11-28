@@ -47,6 +47,8 @@ import { getPanelPreloadHandlers, getTabPreloadHandlers } from '../utils/viewPre
 import { SpentaLogo } from './SpentaLogo';
 import { SectionNavigator } from './briefing/SectionNavigator';
 import { VoiceNavigatorButton } from './briefing/VoiceNavigatorButton';
+import { ScrollSpySidebar } from './ScrollSpySidebar';
+import { RoadmapModule } from './RoadmapModule';
 
 const DualShoreGlobe = lazyWithRetry(() =>
   import('./briefing/DualShoreGlobe').then((m) => ({ default: m.DualShoreGlobe })),
@@ -396,12 +398,29 @@ export function InvestorBriefingView() {
         onSelectChapter={scrollToChapter}
       />
 
-      {/* 01. Dual-Engine Commercialization & Value Exchange */}
-      <section id="ssot-dual-engine" className="scroll-mt-28 space-y-5">
-        {renderChapterHeader(
-          BRIEFING_CHAPTERS[0],
-          'Two synergistic commercial engines convert low-friction spatial pilots into recurring air-gapped enterprise operating systems.',
-        )}
+      {/* Two-Column Scroll Spy Navigation + Chapters Layout */}
+      <div className="flex flex-col lg:flex-row items-start gap-6">
+        <ScrollSpySidebar
+          title="Briefing Navigator"
+          subtitle="Scroll-synced SSOT chapters"
+          sections={BRIEFING_CHAPTERS.map((ch) => ({
+            id: ch.id,
+            num: ch.num,
+            label: ch.shortTitle,
+            meta: ch.recommendedFor.includes(personaTrack) ? 'Track Priority' : undefined,
+          }))}
+          activeSectionId={activeChapterId}
+          onSelectSection={scrollToChapter}
+          testIdPrefix="briefing-scroll-spy"
+        />
+
+        <div className="flex-1 min-w-0 space-y-10">
+          {/* 01. Dual-Engine Commercialization & Value Exchange */}
+          <section id="ssot-dual-engine" className="scroll-mt-28 space-y-5">
+            {renderChapterHeader(
+              BRIEFING_CHAPTERS[0],
+              'Two synergistic commercial engines convert low-friction spatial pilots into recurring air-gapped enterprise operating systems.',
+            )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="p-6 rounded-2xl bg-white dark:bg-[#141A32] border border-[#E4DFD6] dark:border-[#232B4A] space-y-4">
@@ -582,6 +601,15 @@ export function InvestorBriefingView() {
         {renderChapterHeader(
           BRIEFING_CHAPTERS[2],
           'Disciplined productization milestones moving from proven on-premise deployments to scalable SDK & spatial hardware recurring revenue.',
+          <button
+            type="button"
+            {...getTabPreloadHandlers('Roadmap')}
+            onClick={() => navigateToItem('Roadmap')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1F3863] hover:bg-[#162848] dark:bg-[#8FA6E8] dark:hover:bg-[#A6B9F0] text-white dark:text-[#0B1020] text-xs font-semibold cursor-pointer whitespace-nowrap"
+          >
+            <span>Open Full Roadmap Workspace</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>,
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -624,6 +652,9 @@ export function InvestorBriefingView() {
             </div>
           ))}
         </div>
+
+        {/* Interactive L1–L6 Sovereign OS Integration Roadmap Module */}
+        <RoadmapModule embedded />
       </section>
 
       {/* 04. Verified Enterprise Case Studies */}
@@ -1226,6 +1257,8 @@ export function InvestorBriefingView() {
           </div>
         </div>
       </section>
+        </div>
+      </div>
     </div>
   );
 }

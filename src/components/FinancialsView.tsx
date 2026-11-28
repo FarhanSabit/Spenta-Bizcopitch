@@ -85,6 +85,7 @@ import {
   formatUsdFromK,
 } from './InvestorRoiCalculator';
 import { localPersistenceService } from '../utils/LocalPersistenceService';
+import { ScrollSpySidebar, ScrollSpySectionItem } from './ScrollSpySidebar';
 
 type ScenarioMode = 'conservative' | 'upside';
 type SortField = 'gmPct' | 'setupUsd' | 'minServerTier' | 'name';
@@ -805,6 +806,62 @@ export function FinancialsView() {
     }
   };
 
+  const financialScrollSpySections = useMemo<ScrollSpySectionItem[]>(() => {
+    if (subTab === 'roi') {
+      return [
+        { id: 'fin-roi-modeler', num: '01', label: '13-Product ROI & Revenue Scopes', meta: 'Interactive Modeler' },
+      ];
+    }
+    if (subTab === 'maps') {
+      return [
+        { id: 'fin-maps-explorer', num: '01', label: 'Regional Client Hubs (Maps)', meta: 'US · AU · BD' },
+      ];
+    }
+    return [
+      { id: 'fin-kpi-strip', num: '01', label: 'Headline SAFE & ROI KPIs', meta: `$${investmentK}K · ${tierRoiMultiple.toFixed(1)}×` },
+      { id: 'fin-roi-calculator', num: '02', label: '5-Year Investor ROI Calculator', meta: `${horizonYears}-Yr Horizon` },
+      { id: 'fin-projected-value', num: '03', label: 'Projected Value Over Time', meta: projectedChartMetric === 'moic' ? 'MOIC (×)' : 'Value ($K)' },
+      { id: 'fin-pnl-trajectory', num: '04', label: 'P&L Trajectory & FX Stress Test', meta: `${fxRate} BDT · ${exitMultiple}× EV` },
+      { id: 'fin-revenue-mix', num: '05', label: '5-Scope Revenue Mix & GM Bridge', meta: `${revenueMixPieData.weightedGmPct.toFixed(1)}% Wtd GM` },
+      { id: 'fin-audit-reconciliation', num: '06', label: 'Financial & ROI Audit Ledger', meta: 'Cap Eff ≠ SAFE ROI' },
+      { id: 'fin-product-matrix', num: '07', label: '13-Product Gross Margin Matrix', meta: 'Sortable Catalog' },
+      { id: 'fin-grounded-benchmarks', num: '08', label: 'Live Grounded Market Benchmarks', meta: 'Search & Maps' },
+      { id: 'fin-peer-comparables', num: '09', label: 'Global Peer Comparables & Moat', meta: '4-Axis Edge Matrix' },
+    ];
+  }, [
+    subTab,
+    investmentK,
+    tierRoiMultiple,
+    horizonYears,
+    projectedChartMetric,
+    fxRate,
+    exitMultiple,
+    revenueMixPieData.weightedGmPct,
+  ]);
+
+  const handleJumpToFinancialSection = (sectionId: string) => {
+    if (sectionId === 'fin-roi-modeler') {
+      if (subTab !== 'roi') setSubTab('roi');
+      return;
+    }
+    if (sectionId === 'fin-maps-explorer') {
+      if (subTab !== 'maps') setSubTab('maps');
+      return;
+    }
+    if (subTab !== 'pnl') {
+      setSubTab('pnl');
+      window.setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      return;
+    }
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -989,37 +1046,51 @@ export function FinancialsView() {
         })}
       </nav>
 
-      {subTab === 'roi' && (
-        <RoiRevenueModeler
-          key={roiInitialAppId}
-          initialAppId={roiInitialAppId}
-          sharedBenchmark={searchBenchmark}
-          onVerifyBenchmarks={handleFetchSearchBenchmarks}
-          growthMode={growthMode}
-          onChangeGrowthMode={setGrowthMode}
-          revenueMixProps={{
-            activePreset: mixPreset,
-            scopeWeights: mixScopeWeights,
-            targetOpexRatioPct: mixOpexRatioPct,
-            growthMode,
-            onApplyPreset: handleApplyMixPreset,
-            onChangeScopeWeight: handleChangeMixScopeWeight,
-            onChangeOpexRatio: setMixOpexRatioPct,
-          }}
+      <div className="flex flex-col lg:flex-row items-start gap-6">
+        <ScrollSpySidebar
+          title="Financials Navigator"
+          subtitle="Scroll-synced model sections"
+          sections={financialScrollSpySections}
+          onSelectSection={handleJumpToFinancialSection}
+          testIdPrefix="financials-scroll-spy"
         />
+
+        <div className="flex-1 min-w-0 space-y-6">
+      {subTab === 'roi' && (
+        <div id="fin-roi-modeler" className="scroll-mt-24">
+          <RoiRevenueModeler
+            key={roiInitialAppId}
+            initialAppId={roiInitialAppId}
+            sharedBenchmark={searchBenchmark}
+            onVerifyBenchmarks={handleFetchSearchBenchmarks}
+            growthMode={growthMode}
+            onChangeGrowthMode={setGrowthMode}
+            revenueMixProps={{
+              activePreset: mixPreset,
+              scopeWeights: mixScopeWeights,
+              targetOpexRatioPct: mixOpexRatioPct,
+              growthMode,
+              onApplyPreset: handleApplyMixPreset,
+              onChangeScopeWeight: handleChangeMixScopeWeight,
+              onChangeOpexRatio: setMixOpexRatioPct,
+            }}
+          />
+        </div>
       )}
 
       {subTab === 'maps' && (
-        <RegionalMarketMapsView
-          sharedMaps={mapsMarket}
-          onRunMapsQuery={handleFetchMapsMarketData}
-        />
+        <div id="fin-maps-explorer" className="scroll-mt-24">
+          <RegionalMarketMapsView
+            sharedMaps={mapsMarket}
+            onRunMapsQuery={handleFetchMapsMarketData}
+          />
+        </div>
       )}
 
       {subTab === 'pnl' && (
         <>
       {/* Monospace KPI Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <section id="fin-kpi-strip" className="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="rounded-2xl p-5 bg-[#1F3863] dark:bg-[#141A32] text-white border border-[#1F3863] dark:border-[#6FCB9F]/40">
           <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#A7E6C6] dark:text-[#6FCB9F]">
             Selected Ticket · {dilutionPct === 0 ? 'Post-Money Cap' : `${dilutionPct}% Post-Seed Dil.`}
@@ -1073,30 +1144,33 @@ export function FinancialsView() {
       </section>
 
       {/* Interactive Investor ROI Calculator (Tier & 1-5 Year Horizon Modeler) */}
-      <InvestorRoiCalculator
-        modeledSeries={modeledSeries}
-        investorRoiSeries={investorRoiSeries}
-        scenario={scenario}
-        growthMode={growthMode}
-        compareGrowthScenarios={compareGrowthScenarios}
-        fxRate={fxRate}
-        taxRate={taxRate}
-        exitMultiple={exitMultiple}
-        dilutionPct={dilutionPct}
-        investmentK={investmentK}
-        horizonYears={horizonYears}
-        isDark={isDark}
-        onToggleCompareGrowthScenarios={() => setCompareGrowthScenarios((prev) => !prev)}
-        onChangeInvestmentK={setInvestmentK}
-        onChangeHorizonYears={setHorizonYears}
-        onChangeExitMultiple={setExitMultiple}
-        onChangeDilutionPct={setDilutionPct}
-      />
+      <div id="fin-roi-calculator" className="scroll-mt-24">
+        <InvestorRoiCalculator
+          modeledSeries={modeledSeries}
+          investorRoiSeries={investorRoiSeries}
+          scenario={scenario}
+          growthMode={growthMode}
+          compareGrowthScenarios={compareGrowthScenarios}
+          fxRate={fxRate}
+          taxRate={taxRate}
+          exitMultiple={exitMultiple}
+          dilutionPct={dilutionPct}
+          investmentK={investmentK}
+          horizonYears={horizonYears}
+          isDark={isDark}
+          onToggleCompareGrowthScenarios={() => setCompareGrowthScenarios((prev) => !prev)}
+          onChangeInvestmentK={setInvestmentK}
+          onChangeHorizonYears={setHorizonYears}
+          onChangeExitMultiple={setExitMultiple}
+          onChangeDilutionPct={setDilutionPct}
+        />
+      </div>
 
       {/* Projected Value Over Time Line Chart (Mapped Directly from Investor ROI Calculator Yearly Data) */}
       <section
+        id="fin-projected-value"
         aria-label="Projected Value Over Time"
-        className="rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6 space-y-4"
+        className="scroll-mt-24 rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#E4DFD6] dark:border-[#232B4A]">
           <div>
@@ -1376,7 +1450,7 @@ export function FinancialsView() {
       </section>
 
       {/* Main Chart + Live FX, Tax & Exit Sensitivity Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div id="fin-pnl-trajectory" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-5">
         <section className="lg:col-span-8 min-w-0 rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div className="inline-flex items-center gap-2">
@@ -1679,7 +1753,7 @@ export function FinancialsView() {
       </div>
 
       {/* 5-Scope Revenue Mix Modeler — Dynamic Responsive Recharts Pie Chart */}
-      <section className="rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6">
+      <section id="fin-revenue-mix" className="scroll-mt-24 rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#E4DFD6] dark:border-[#232B4A]">
           <div>
             <div className="text-xs font-mono text-[#1C6E46] dark:text-[#6FCB9F] font-semibold">
@@ -2103,7 +2177,7 @@ export function FinancialsView() {
       </section>
 
       {/* Financial & ROI Audit Reconciliation Ledger */}
-      <section className="rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5">
+      <section id="fin-audit-reconciliation" className="scroll-mt-24 rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="inline-flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#1C6E46] dark:text-[#6FCB9F]" strokeWidth={1.75} />
@@ -2208,7 +2282,7 @@ export function FinancialsView() {
       </section>
 
       {/* Sortable 13-Product Gross Margin Matrix */}
-      <section className="rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5">
+      <section id="fin-product-matrix" className="scroll-mt-24 rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="font-bold text-base sm:text-lg text-[#16213A] dark:text-[#E7EBF5]">
@@ -2361,7 +2435,7 @@ export function FinancialsView() {
       </section>
 
       {/* Live Grounded Market Intelligence — Server-Side Google Search (ROI Benchmarks) & Google Maps (Client Markets) */}
-      <section className="rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6 space-y-5">
+      <section id="fin-grounded-benchmarks" className="scroll-mt-24 rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#E4DFD6] dark:border-[#232B4A]">
           <div>
             <div className="text-xs font-mono text-[#1C6E46] dark:text-[#6FCB9F] font-semibold">
@@ -2594,7 +2668,7 @@ export function FinancialsView() {
       </section>
 
       {/* Validated Global Peer Comparables & 4-Row Competitive Edge Matrix */}
-      <section className="rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6 space-y-5">
+      <section id="fin-peer-comparables" className="scroll-mt-24 rounded-2xl border border-[#E4DFD6] dark:border-[#232B4A] bg-white dark:bg-[#141A32] p-5 sm:p-6 space-y-5">
         <div>
           <div className="text-xs font-mono text-[#1C6E46] dark:text-[#6FCB9F] font-semibold">
             Market Validation &amp; Structural Moat · Global Precedents
@@ -2664,6 +2738,8 @@ export function FinancialsView() {
       </section>
         </>
       )}
+        </div>
+      </div>
 
       {/* One-Page Quarterly Executive Summary Modal */}
       {summaryOpen && (

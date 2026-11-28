@@ -330,6 +330,8 @@ export function GlobalSearchBar() {
       'App Vault': 'Composable 13-app catalog, Architecture Matrix & 3D Neural Core',
       'Investor Briefing':
         'Master SSOT briefing, 9-Tier Unit Economics, Dual-Shore 3D Globe & Seed SAFE Terms',
+      Roadmap:
+        'Interactive L1–L6 integration progress tracker, Q1–FY2031 milestones & deliverable verification',
       Infographics: '4 high-resolution 16:9 presentation plates & full-screen lightbox',
       Financials: 'FY2027–FY2031 P&L, Quick Generate Brief, FX/Tax & 13-Product GM Table',
       'Spenta Core': 'L1–L6 Fusion Stack, 4-Tier Server Matrix & Configuration Audit Log',
@@ -341,6 +343,7 @@ export function GlobalSearchBar() {
       'App Vault': 'spatial xr portfolio catalog 13 modules showreel',
       'Investor Briefing':
         'master ssot invespitchment unit economics 9 tier dual shore globe safe terms data room d3 voice',
+      Roadmap: 'milestones l1 l2 l3 l4 l5 l6 integration progress timeline sprints deliverables',
       Financials: 'fy2027 projections forecast safe round terms valuation cap roi',
       'Spenta Core': 'ai safety protocols governance tee opa',
       'The Brain': 'ai safety protocols hitl gate guardrails governance',
